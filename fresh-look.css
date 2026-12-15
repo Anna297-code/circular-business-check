@@ -1,0 +1,73 @@
+/* The shared link's own look: Leaf.
+   Built the same way as the Hub look (light grey page, a bright bar along the top, headings in the
+   bright colour, pale tinted cards, pill buttons, a coloured edge on the summaries), but in its own
+   colours and font: leaf green for the business and leasing, amber for money behind (the cash dip),
+   and plum for the ZWS view. Figtree for text.
+   Nothing here comes from Zero Waste Scotland's or the Business Information Hub's colours or font.
+   Linked only from the published copy, after style.css. Your own copy keeps hub-colours.css.
+   Chosen 14 Dec 2026, replacing the orchard look. */
+
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap");
+
+:root {
+  --paper: #F6F8F7; --surface: #FFFFFF; --sunk: #EEF4F1; --ink: #2B3330; --muted: #5A6460; --line: #D7DEDA;
+  --brand: #00A36C;                                              /* bright leaf green: the top bar */
+  --teal: #00704A; --teal-soft: #E3F4EC; --on-teal: #FFFFFF;     /* darker leaf: headings, buttons, links, the chart line */
+  --ochre: #B45F06; --ochre-soft: #FCEEDC;                        /* amber: money behind */
+  --amber: #E9A23B;                                              /* amber edge on the summaries */
+  --slate: #8A928E;                                              /* carrying on as today */
+  --zws: #7B3F7A; --zws-soft: #F3E8F2;                            /* plum: the ZWS view */
+  --good: #00704A; --good-soft: #E3F4EC;
+  --ok: #1E8A52; --warn: #A86A00; --bad: #C0392B; --bad-soft: #FBE9E7;
+  --display: "Figtree", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Figtree", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --mono: "Figtree", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+
+/* At night: the same leaf on a dark green-grey */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111614; --surface: #19201D; --sunk: #1F2925; --ink: #E8EEEA; --muted: #A3ADA8; --line: #2E3A35;
+    --brand: #2FCB8E;
+    --teal: #5DD6A2; --teal-soft: #173A2B; --on-teal: #0E1512;
+    --ochre: #F0A757; --ochre-soft: #3A2A16;
+    --amber: #F0B45A;
+    --slate: #8E9893;
+    --zws: #D79AD5; --zws-soft: #33203A;
+    --good: #5DD6A2; --good-soft: #173A2B;
+    --ok: #5DD6A2; --warn: #F0B45A; --bad: #F07A6E; --bad-soft: #3E1E1B;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111614; --surface: #19201D; --sunk: #1F2925; --ink: #E8EEEA; --muted: #A3ADA8; --line: #2E3A35;
+  --brand: #2FCB8E;
+  --teal: #5DD6A2; --teal-soft: #173A2B; --on-teal: #0E1512;
+  --ochre: #F0A757; --ochre-soft: #3A2A16;
+  --amber: #F0B45A;
+  --slate: #8E9893;
+  --zws: #D79AD5; --zws-soft: #33203A;
+  --good: #5DD6A2; --good-soft: #173A2B;
+  --ok: #5DD6A2; --warn: #F0B45A; --bad: #F07A6E; --bad-soft: #3E1E1B;
+}
+
+/* A bright leaf bar along the top of the page */
+body { border-top: 8px solid var(--brand); }
+h2 { color: var(--teal); }
+.eyebrow { color: var(--teal); }
+
+/* Pill-shaped buttons */
+.navbtn { border-radius: 999px; font-weight: 700; padding: 9px 22px; }
+.navbtn.primary { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.steps button { font-weight: 600; }
+
+/* Pale green-grey cards */
+.option, .live, .ctrl { background: var(--sunk); }
+.option:has(input:checked) { background: var(--teal-soft); }
+.chart svg text { font-family: var(--body); }
+.tile .val, .benrow .v, .cmp .amt, input[type="number"] { font-variant-numeric: tabular-nums; }
+
+/* Money behind in amber */
+.neg { color: var(--ochre); }
+
+/* The summaries keep an amber edge */
+.paper { border-top: 4px solid var(--amber); }

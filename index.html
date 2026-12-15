@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Circular Business Check</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="style.css">
+<!-- This copy's own look (fonts and colours). -->
+<link rel="stylesheet" href="fresh-look.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Modules don't run from a file you double-click (an address starting file:///).
+       This small normal script still runs, and says how to open the page properly. -->
+  <div class="open-warning" id="openWarning" role="alert" hidden>
+    <b>The buttons and numbers won't work when the page is opened as a file.</b>
+    This prototype's code uses ES6 modules, and Chrome only runs them from a server.
+    In VS Code, open the <code>prototype</code> folder, press Cmd+Shift+P, run <b>Live Preview: Start Server</b>,
+    then open the address it shows (starting <code>http://</code>) in Chrome.
+  </div>
+  <script>
+    if (location.protocol === "file:") document.getElementById("openWarning").hidden = false;
+  </script>
+
+  <header class="top">
+    <p class="eyebrow">Prototype</p>
+    <h1>Circular Business Check</h1>
+  </header>
+
+  <div class="resume" id="resume" role="region" aria-label="Saved plan" hidden>
+    <p><b>Pick up where you left off?</b> <span id="resumeText"></span></p>
+    <div class="btns">
+      <button type="button" class="navbtn primary small" id="resumeYes">Open my plan</button>
+      <button type="button" class="navbtn small" id="resumeNo">Start with typical figures</button>
+    </div>
+  </div>
+
+  <div class="planbar">
+    <p class="steps-now" id="stepNow" aria-hidden="true">Step 1 of 8 · Your business</p>
+    <span class="saved" id="saveStatus" aria-live="polite"></span>
+    <details class="planmenu">
+      <summary>Plan file</summary>
+      <div class="menu">
+        <button type="button" class="linkbtn" id="savePlanFile">Save plan file</button>
+        <label class="linkbtn filebtn">Open plan file<input type="file" id="openPlanFile" accept=".json,application/json"></label>
+        <button type="button" class="linkbtn" id="newPlan">New plan</button>
+      </div>
+    </details>
+  </div>
+
+  <nav class="steps" id="stepNav" aria-label="Steps">
+    <button type="button" data-go="business" title="Your business"><span class="n">1</span><span class="nm">Your business</span></button>
+    <button type="button" data-go="numbers" title="Your numbers"><span class="n">2</span><span class="nm">Your numbers</span></button>
+    <button type="button" data-go="before-after" title="Before and after"><span class="n">3</span><span class="nm">Before and after</span></button>
+    <button type="button" data-go="hidden-money" title="Hidden money"><span class="n">4</span><span class="nm">Hidden money</span></button>
+    <button type="button" data-go="what-if" title="What if"><span class="n">5</span><span class="nm">What if</span></button>
+    <button type="button" data-go="funding" title="Funding and return"><span class="n">6</span><span class="nm">Funding and return</span></button>
+    <button type="button" data-go="summary" title="Summaries"><span class="n">7</span><span class="nm">Summaries</span></button>
+    <button type="button" data-go="zws-overview" class="zws-step" title="What ZWS sees"><span class="n">8</span><span class="nm">What ZWS sees</span></button>
+  </nav>
+
+  <main class="panel" id="panel">
+
+    <!-- 1. Your business -->
+    <section class="screen" id="business" aria-labelledby="h-business">
+      <div class="screen-head">
+        <h2 id="h-business" tabindex="-1">Tell us about your business</h2>
+        <p class="intro">Pick the nearest match.</p>
+      </div>
+      <!-- Shown when the person arrives from the 2-minute quiz (see js/quiz.js) -->
+      <div class="quiz-note" id="quizNote" role="status" hidden>
+        <p><b>Picked up from your 2-minute quiz.</b> <span id="quizText"></span></p>
+      </div>
+      <div class="quiz-try" id="quizTry">
+        <p><b>Came from the 2-minute quiz?</b> Your answers are filled in for you.</p>
+        <button type="button" class="navbtn" id="quizExample">See an example</button>
+      </div>
+      <div class="field narrow">
+        <label for="bizName">Business name <span class="muted">(optional)</span></label>
+        <input id="bizName" type="text" autocomplete="organization">
+      </div>
+      <div class="field narrow">
+        <label for="bizSize">How many people work there? <span class="muted">(optional)</span></label>
+        <select id="bizSize"><option value="">Choose</option></select>
+      </div>
+      <fieldset class="choice">
+        <legend>What do you make?</legend>
+        <div class="options" id="sectorChoices"></div>
+      </fieldset>
+      <fieldset class="choice">
+        <legend>What change are you thinking about?</legend>
+        <div class="options">
+          <label class="option"><input type="radio" name="change" value="lease" checked><b>Rent or lease</b><span>instead of selling</span></label>
+        </div>
+        <p class="soon">Coming soon: repair, reuse or resell, refurbish, product as a service, and taking back old products.</p>
+      </fieldset>
+    </section>
+
+    <!-- 2. Your numbers -->
+    <section class="screen" id="numbers" aria-labelledby="h-numbers" hidden>
+      <div class="screen-head">
+        <h2 id="h-numbers" tabindex="-1">Check your numbers</h2>
+        <p class="intro">These are typical figures for <span data-words="sector">office furniture</span>. Change anything you know is different.</p>
+      </div>
+      <div class="stage">
+        <form class="numbers" id="numbersForm" novalidate></form>
+        <aside class="live" aria-label="Results so far">
+          <p class="lbl">Leasing <span data-words="share">1 in 5</span> <span data-words="items">desks</span>, compared with today</p>
+          <div class="tiles">
+            <div class="tile"><span class="k">After 5 years</span><span class="val" id="liveGain"></span><span class="s" id="liveGainSub"></span></div>
+            <div class="tile"><span class="k">Deepest cash dip</span><span class="val neg" id="liveDip"></span><span class="s" id="liveDipSub"></span></div>
+            <div class="tile"><span class="k">Level with today</span><span class="val" id="liveLevel"></span><span class="s" id="liveLevelSub"></span></div>
+          </div>
+          <div class="chart"><svg id="miniChart" role="img" aria-label="Cash compared with carrying on as today, month by month over 5 years"></svg></div>
+          <p class="dsub" data-words="fundingNote"></p>
+          <button type="button" class="linkbtn" data-go="before-after">See it month by month</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. Before and after -->
+    <section class="screen" id="before-after" aria-labelledby="h-before" hidden>
+      <div class="screen-head">
+        <h2 id="h-before" tabindex="-1">Before and after</h2>
+        <p class="intro">Leasing compared with carrying on as today, month by month for 5 years, <span data-words="fundingNote2"></span>.</p>
+      </div>
+      <div class="ctrl">
+        <div class="top"><label for="share">How many <span data-words="items">desks</span> you lease instead of sell</label><b id="shareOut">20%</b></div>
+        <input id="share" type="range" min="5" max="50" step="5" value="20">
+      </div>
+      <div class="tile lead"><span class="k">Deepest cash dip</span><span class="val neg" id="bigDip"></span><span class="s" id="bigDipSub"></span></div>
+      <div class="tiles">
+        <div class="tile"><span class="k">After 5 years</span><span class="val" id="bigGain"></span><span class="s" id="bigGainSub"></span></div>
+        <div class="tile"><span class="k">Level with today</span><span class="val" id="bigLevel"></span><span class="s" id="bigLevelSub"></span></div>
+        <div class="tile"><span class="k">Interest over 5 years</span><span class="val" id="bigInterest"></span><span class="s" id="bigInterestSub"></span></div>
+      </div>
+      <div class="chart"><svg id="bigChart" role="img" aria-label="Cash compared with carrying on as today, month by month over 5 years"></svg></div>
+      <div class="legend" id="bigLegend"></div>
+
+      <div class="explainer">
+        <h3>Why it dips: one <span data-words="item">desk</span></h3>
+        <p id="oneItemText"></p>
+      </div>
+
+      <div class="monthly">
+        <div class="monthly-head">
+          <h3>The numbers behind the chart</h3>
+          <div class="seg" role="group" aria-label="Show the table by">
+            <button type="button" class="chip" id="byYear" aria-pressed="true">By year</button>
+            <button type="button" class="chip" id="byMonth" aria-pressed="false">By month</button>
+          </div>
+          <button type="button" class="navbtn small" data-download="xlsx">Download spreadsheet (Excel)</button>
+        </div>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="Cash table, scrolls sideways"><table class="cash" id="cashTable"></table></div>
+        <p class="dsub">Excludes VAT, before corporation tax, at today's prices.</p>
+      </div>
+    </section>
+
+    <!-- 4. Hidden money -->
+    <section class="screen" id="hidden-money" aria-labelledby="h-hidden" hidden>
+      <div class="screen-head">
+        <h2 id="h-hidden" tabindex="-1">The hidden money</h2>
+        <p class="intro">What a normal profit forecast misses. Leasing <span data-words="share">1 in 5</span> <span data-words="items">desks</span>, at the end of year 5:</p>
+      </div>
+      <div class="ben">
+        <div class="benrow lead"><b>Lease income already signed up</b><span class="v" id="hmSigned"></span><span class="how" id="hmSignedHow"></span></div>
+        <div class="benrow"><b>Saved by refurbishing instead of making new</b><span class="v" id="hmSaved"></span><span class="how" id="hmSavedHow"></span></div>
+        <div class="benrow"><b>Value left in <span data-words="items">desks</span> on lease</b><span class="v" id="hmLeft"></span><span class="how" id="hmLeftHow"></span></div>
+        <div class="benrow"><b>Customers on contracts</b><span class="v" id="hmCustomers"></span><span class="how" id="hmCustomersHow"></span></div>
+      </div>
+      <p class="src">A normal forecast counts none of these, because they're money you're owed, costs you avoid, or things you still own. Lenders call the first and third your lease book: it's what they lend against.</p>
+    </section>
+
+    <!-- 5. What if -->
+    <section class="screen" id="what-if" aria-labelledby="h-whatif" hidden>
+      <div class="screen-head">
+        <h2 id="h-whatif" tabindex="-1">What if things change?</h2>
+      </div>
+
+      <div class="block">
+        <h3>Material prices jump</h3>
+        <p class="dsub">They can jump fast. UK manufacturers' input prices rose a record 24.2% in the year to June 2022 (Office for National Statistics).</p>
+        <div class="ctrl">
+          <div class="top"><label for="jump">Material prices rise from year 2, and stay high</label><b id="jumpOut">+30%</b></div>
+          <input id="jump" type="range" min="0" max="60" step="5" value="30">
+          <div class="cmp" aria-live="polite">
+            <div class="line"><span>Carry on as today</span><div><div class="bar today" id="jumpBarToday"></div></div><span class="amt" id="jumpToday"></span></div>
+            <div class="line"><span>With leasing</span><div><div class="bar with" id="jumpBarWith"></div></div><span class="amt" id="jumpWith"></span></div>
+          </div>
+          <span class="dsub">Extra cost over 5 years</span>
+        </div>
+        <p class="verdict" id="jumpVerdict"></p>
+        <p class="src" id="jumpWhy"></p>
+      </div>
+
+      <div class="block">
+        <h3>Best, base and worst case</h3>
+        <p class="dsub" id="casesIntro"></p>
+        <div class="chart"><svg id="casesChart" role="img" aria-label="Best, base and worst case, month by month over 5 years"></svg></div>
+        <div class="legend" id="casesLegend"></div>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="Best, base and worst case table"><table class="cases" id="casesTable"></table></div>
+        <p class="dsub" id="casesWords"></p>
+      </div>
+
+      <div class="block">
+        <h3>How bad can it get before it stops paying?</h3>
+        <p class="dsub">One thing at a time: how far it can go before your plan no longer pays back within 5 years, after interest.</p>
+        <div class="limits" id="limits"></div>
+        <h3 class="sub">Which risk matters most</h3>
+        <p class="dsub">Each worst-case setting on its own, and what it does to your cash after 5 years.</p>
+        <div class="hbars sens" id="sensitivity"></div>
+      </div>
+
+      <div class="block">
+        <h3>Test it yourself</h3>
+        <div class="chips" role="group" aria-label="Start from">
+          <button type="button" class="chip" data-preset="base">Your plan</button>
+          <button type="button" class="chip" data-preset="worst">Worst case</button>
+          <button type="button" class="chip" data-preset="best">Best case</button>
+        </div>
+        <div class="sliders" id="stressSliders"></div>
+        <div class="tiles four" aria-live="polite">
+          <div class="tile"><span class="k">After 5 years</span><span class="val" id="testGain"></span><span class="s" id="testGainSub"></span></div>
+          <div class="tile"><span class="k">Deepest cash dip</span><span class="val neg" id="testDip"></span><span class="s" id="testDipSub"></span></div>
+          <div class="tile"><span class="k">Level with today</span><span class="val" id="testLevel"></span><span class="s" id="testLevelSub"></span></div>
+          <div class="tile"><span class="k">Value left in items</span><span class="val" id="testLeft"></span><span class="s" id="testLeftSub"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Funding and return -->
+    <section class="screen" id="funding" aria-labelledby="h-funding" hidden>
+      <div class="screen-head">
+        <h2 id="h-funding" tabindex="-1">How you'd pay for the dip, and what you get back</h2>
+        <p class="intro">Leasing needs cash up front. Compare the ways to fund it and what each costs.</p>
+      </div>
+      <div class="field narrow">
+        <label for="ownCash">Your own cash you could put in</label>
+        <div class="money"><span class="pre">£</span><input id="ownCash" type="number" min="0" step="1000" inputmode="numeric" placeholder="Leave empty if none"></div>
+        <p class="error" id="ownCashError" hidden>Enter an amount of £0 or more, or leave it empty.</p>
+      </div>
+      <fieldset class="choice">
+        <legend>How you'd fund the rest</legend>
+        <div class="routes" id="routes"></div>
+      </fieldset>
+      <div class="rates">
+        <div class="field"><label for="loanRate">Bank loan interest</label><div class="money"><input id="loanRate" type="number" min="0" max="30" step="0.25" inputmode="decimal"><span class="post">% a year</span></div></div>
+        <div class="field"><label for="assetRate">Asset finance interest</label><div class="money"><input id="assetRate" type="number" min="0" max="30" step="0.25" inputmode="decimal"><span class="post">% a year</span></div></div>
+        <div class="field"><label for="advance">Asset finance lends</label><div class="money"><input id="advance" type="number" min="10" max="100" step="5" inputmode="numeric"><span class="post">% of each new <span data-words="item">desk</span></span></div></div>
+      </div>
+      <div class="tile lead"><span class="k" id="askBigK">Ask a lender for</span><span class="val" id="askBig"></span><span class="s" id="askBigSub"></span></div>
+      <p class="verdict" id="askText"></p>
+
+      <h3>What you get back</h3>
+      <div class="tiles four">
+        <div class="tile"><span class="k">Payback</span><span class="val" id="retPayback"></span><span class="s" id="retPaybackSub"></span></div>
+        <div class="tile"><span class="k">Yearly return (IRR)</span><span class="val" id="retIrr"></span><span class="s" id="retIrrSub"></span></div>
+        <div class="tile"><span class="k">Worth today (NPV)</span><span class="val" id="retNpv"></span><span class="s" id="retNpvSub"></span></div>
+        <div class="tile"><span class="k">Cash back for each £1 at the worst point</span><span class="val" id="retMultiple"></span><span class="s">over 5 years, before interest</span></div>
+      </div>
+      <div class="field narrow inline">
+        <label for="discountRate">Return you'd want on the money (for NPV)</label>
+        <div class="money small"><input id="discountRate" type="number" min="0" max="50" step="0.5" inputmode="decimal"><span class="post">% a year</span></div>
+      </div>
+      <p class="src" id="retHow"></p>
+    </section>
+
+    <!-- 7. Ready check and summaries -->
+    <section class="screen" id="summary" aria-labelledby="h-summary" hidden>
+      <div class="screen-head">
+        <h2 id="h-summary" tabindex="-1">Are you ready to ask for money?</h2>
+      </div>
+      <div class="stage">
+        <div class="ready">
+          <div class="lights" id="lights"></div>
+          <label class="tick"><input id="customerProof" type="checkbox"> I have a trial or letters of interest from customers</label>
+          <label class="tick"><input id="customersChecked" type="checkbox"> I've checked my customers can keep paying (for example, a credit check)</label>
+          <label class="tick"><input id="earlyEndCovered" type="checkbox"> My contracts say what happens if a customer ends a lease early</label>
+          <label class="tick"><input id="secondHandMarket" type="checkbox"> I know where returned items could be sold second-hand, and roughly for how much</label>
+          <div class="decide">
+            <p class="flabel" id="decideLabel">Would you go ahead with this plan?</p>
+            <div class="chips" role="group" aria-labelledby="decideLabel">
+              <button type="button" class="chip" id="goAhead" aria-pressed="false">Yes, I'd go ahead</button>
+              <button type="button" class="chip" id="notNow" aria-pressed="false">No, not now</button>
+            </div>
+            <div class="why" id="whyStop" hidden>
+              <p class="flabel" id="whyLabel">What stopped you?</p>
+              <div class="chips" id="reasonChips" role="group" aria-labelledby="whyLabel"></div>
+            </div>
+            <p class="dsub">Only the combined result goes to ZWS, with your name and figures removed.</p>
+            <button type="button" class="linkbtn" data-go="zws-overview">See what ZWS sees</button>
+          </div>
+        </div>
+        <div class="papers">
+          <div class="tabs" role="tablist" aria-label="Summaries">
+            <button type="button" role="tab" id="tabInvestor" aria-selected="true" aria-controls="paperInvestor">Investor summary</button>
+            <button type="button" role="tab" id="tabBoard" aria-selected="false" aria-controls="paperBoard" tabindex="-1">Board summary</button>
+          </div>
+          <article class="paper" id="paperInvestor" role="tabpanel" aria-labelledby="tabInvestor"></article>
+          <article class="paper" id="paperBoard" role="tabpanel" aria-labelledby="tabBoard" hidden></article>
+          <div class="downloads">
+            <button type="button" class="navbtn primary" data-download="pdf">Download both summaries (PDF)</button>
+            <button type="button" class="navbtn" data-download="xlsx">Download spreadsheet (Excel)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. What ZWS sees -->
+    <section class="screen zws" id="zws-overview" aria-labelledby="h-zws" hidden>
+      <div class="screen-head">
+        <p class="role">ZWS view · all of Scotland · this quarter</p>
+        <h2 id="h-zws" tabindex="-1">What Zero Waste Scotland sees</h2>
+        <p class="intro">Combined results from every plan, with names removed. No single business's figures are shown.</p>
+      </div>
+      <div class="tile lead"><span class="k">Top reason plans stop</span><span class="val" id="zTop"></span><span class="s" id="zTopSub"></span></div>
+      <div class="tiles">
+        <div class="tile"><span class="k">Plans started</span><span class="val" id="zStarted"></span><span class="s">this quarter</span></div>
+        <div class="tile"><span class="k">Went ahead</span><span class="val" id="zAhead"></span><span class="s">of finished plans</span></div>
+      </div>
+      <div class="panels">
+        <div class="zpanel">
+          <h3>Changes businesses are exploring</h3>
+          <div class="hbars" id="zChanges"></div>
+        </div>
+        <div class="zpanel">
+          <h3>Why plans stop</h3>
+          <div class="hbars" id="zReasons"></div>
+        </div>
+      </div>
+      <p class="verdict" id="zAction"></p>
+      <p class="src" id="zYours"></p>
+    </section>
+
+    <div class="nav">
+      <button type="button" class="navbtn" id="back">Back</button>
+      <span class="count" id="stepCount">Step 1 of 8</span>
+      <button type="button" class="navbtn primary" id="next">Next</button>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer>
+    A prototype made for a learning project. It isn't made by, or connected to, Zero Waste Scotland or CivTech. The typical figures are made up, and nothing here is financial advice.
+    All figures exclude VAT, are before corporation tax, and use today's prices.
+    <a href="checks.html">Number checks</a>
+  </footer>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
